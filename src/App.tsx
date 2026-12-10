@@ -181,10 +181,10 @@ function App() {
 
   const closeSearch = () => setSearchOpen(false)
 
-  const results = (query
-    ? searchItems.filter((item) =>
-        `${item.title} ${item.nepali} ${item.category}`.toLowerCase().includes(query.toLowerCase()))
-    : searchItems.slice(0, 6)).filter((item) => category === 'All' || item.category === category)
+  const matchingResults = searchItems
+    .filter((item) => !query.trim() || `${item.title} ${item.nepali} ${item.category}`.toLowerCase().includes(query.trim().toLowerCase()))
+    .filter((item) => category === 'All' || item.category === category)
+  const results = !query.trim() && category === 'All' ? matchingResults.slice(0, 6) : matchingResults
 
   const submitSearch = (event: React.FormEvent) => {
     event.preventDefault()
@@ -267,7 +267,7 @@ function App() {
 
         <div className="brand-row">
           <div className="container brand-inner">
-            <a className="brand" href="#home" aria-label="NepalGov.org home">
+            <a className="brand" href="#home">
               <div className="crest" aria-hidden="true"><div className="crest-ring">नेपाल</div></div>
               <div><strong>NepalGov<span>.org</span></strong><small>{lang === 'EN' ? 'Independent information gateway' : 'स्वतन्त्र जानकारी गेटवे'}</small></div>
             </a>

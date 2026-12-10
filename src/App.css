@@ -146,7 +146,7 @@ footer { background:#18365f; color:#dce5f1; padding-top:38px; }
 .hero { background:linear-gradient(118deg,#102a4a 0%,#1a3c6b 65%,#2b4e7a 100%); }
 .hero-emblem { animation:emblem-drift 9s ease-in-out infinite; }
 .section-heading > button,.text-link { border:0;background:transparent;display:flex;align-items:center;gap:6px;color:#23477f;font-size:13px;font-weight:800;padding:0 0 5px;border-bottom:1px solid #b9c6d8;cursor:pointer; }
-.quick-card,.ministry-card,.service-card,.notice-card,.directory-card { transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+.quick-card,.ministry-card,.service-card,.notice-card,.directory-card { transition:transform .2s ease,border-color .2s ease; }
 .quick-card:hover,.ministry-card:hover,.service-card:hover,.notice-card:hover,.directory-card:hover { transform:translateY(-3px);border-color:#b8c5d5;box-shadow:0 10px 24px rgba(24,54,95,.1); }
 .service-card { cursor:pointer; }
 .notice-read { display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#23477f;font-size:11px;font-weight:800;padding:8px 0;cursor:pointer; }
@@ -195,9 +195,9 @@ footer { background:#18365f; color:#dce5f1; padding-top:38px; }
 .high-contrast .quick-card h3,.high-contrast .ministry-card h3,.high-contrast .service-card strong,.high-contrast .notice-card h3,.high-contrast .directory-card h3,.high-contrast .section-heading h2 { color:#071a31; }
 .high-contrast .quick-card,.high-contrast .ministry-card,.high-contrast .service-card,.high-contrast .notice-card,.high-contrast .directory-card { border:2px solid #142b48; }
 .high-contrast a,.high-contrast button { text-decoration-thickness:2px; }
-.reveal-ready [data-reveal] { opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.25,1); }
-.reveal-ready [data-reveal].is-visible { opacity:1;transform:translateY(0); }
-.reveal-ready .quick-card,.reveal-ready .ministry-card,.reveal-ready .service-card,.reveal-ready .notice-card,.reveal-ready .directory-card { transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.25,1),border-color .2s ease,box-shadow .2s ease; }
+.reveal-ready [data-reveal] { opacity:1;transform:translateY(14px);transition:transform .5s cubic-bezier(.2,.7,.25,1); }
+.reveal-ready [data-reveal].is-visible { transform:translateY(0); }
+.reveal-ready .quick-card,.reveal-ready .ministry-card,.reveal-ready .service-card,.reveal-ready .notice-card,.reveal-ready .directory-card { transition:transform .5s cubic-bezier(.2,.7,.25,1),border-color .2s ease; }
 .main-nav.open { animation:menu-in .22s ease-out both; }
 .main-nav.open .nav-inner a { animation:menu-link-in .22s ease-out both; }
 :target { scroll-margin-top:18px; }

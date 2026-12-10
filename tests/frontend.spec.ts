@@ -23,7 +23,7 @@ test('desktop navigation follows its matching page sections', async ({ page }) =
   await expect(page).toHaveURL(/#about$/)
 })
 
-test('search filters, resets, reports empty results, and restores focus', async ({ page }) => {
+test('search filters, resets, reports empty results, and restores focus to its trigger', async ({ page }) => {
   await page.goto('/')
   const searchInput = page.locator('#hero-search')
   await searchInput.fill('passport')
@@ -40,7 +40,7 @@ test('search filters, resets, reports empty results, and restores focus', async 
   await expect(dialog.getByText('No results found')).not.toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).not.toBeVisible()
-  await expect(searchInput).toBeFocused()
+  await expect(page.locator('.hero-search button')).toBeFocused()
 })
 
 test('search results navigate to their matching sections and backdrop closes dialog', async ({ page }) => {
@@ -59,6 +59,21 @@ test('search results navigate to their matching sections and backdrop closes dia
   await expect(page.getByRole('dialog', { name: 'Search NepalGov' })).not.toBeVisible()
 })
 
+test('popular search terms open matching results', async ({ page }) => {
+  await page.goto('/')
+  for (const [term, result] of [
+    ['Passport', 'Passport'],
+    ['Citizenship', 'Citizenship Certificate'],
+    ['Tax', 'Taxation'],
+    ['National ID', 'National Identity Card'],
+  ]) {
+    await page.getByRole('button', { name: term, exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Search NepalGov' })
+    await expect(dialog.getByRole('link', { name: new RegExp(result) })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Close search' }).click()
+  }
+})
+
 test('all public service cards launch a matching search', async ({ page }) => {
   await page.goto('/')
   const serviceCards = page.locator('.service-card')
@@ -66,6 +81,19 @@ test('all public service cards launch a matching search', async ({ page }) => {
     const card = serviceCards.nth(index)
     const title = await card.locator('p').textContent()
     await card.click()
+    const dialog = page.getByRole('dialog', { name: 'Search NepalGov' })
+    await expect(dialog.getByRole('link', { name: new RegExp(title ?? '') })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Close search' }).click()
+  }
+})
+
+test('all ministry cards launch a matching search', async ({ page }) => {
+  await page.goto('/')
+  const ministryCards = page.locator('.ministry-card')
+  for (let index = 0; index < await ministryCards.count(); index += 1) {
+    const card = ministryCards.nth(index)
+    const title = await card.locator('p').textContent()
+    await card.getByRole('button').click()
     const dialog = page.getByRole('dialog', { name: 'Search NepalGov' })
     await expect(dialog.getByRole('link', { name: new RegExp(title ?? '') })).toBeVisible()
     await dialog.getByRole('button', { name: 'Close search' }).click()
@@ -103,8 +131,8 @@ test('notices open details, archive, and a real downloadable sample file', async
 
   await page.getByRole('button', { name: 'View all notices' }).click()
   const archive = page.getByRole('dialog', { name: 'Latest notices' })
-  await expect(archive.getByRole('button')).toHaveCount(3)
-  await archive.getByRole('button').first().click()
+  await expect(archive.locator('.archive-list > button')).toHaveCount(3)
+  await archive.locator('.archive-list > button').first().click()
   await expect(page.getByRole('dialog', { name: 'Notice details' })).toBeVisible()
 })
 
@@ -121,10 +149,19 @@ test('language and accessibility controls update the interface', async ({ page }
   await expect(preferences).toBeVisible()
   await preferences.getByRole('button', { name: 'Increase text size' }).click()
   expect(await page.locator('html').evaluate((element) => (element as HTMLElement).style.zoom)).toBe('110%')
+  await preferences.getByRole('button', { name: 'Decrease text size' }).click()
+  expect(await page.locator('html').evaluate((element) => (element as HTMLElement).style.zoom)).toBe('100%')
+  await preferences.getByRole('button', { name: 'Decrease text size' }).click()
+  expect(await page.locator('html').evaluate((element) => (element as HTMLElement).style.zoom)).toBe('90%')
+  await expect(preferences.getByRole('button', { name: 'Decrease text size' })).toBeDisabled()
+  await preferences.getByRole('button', { name: 'Increase text size' }).click()
   await preferences.getByRole('button', { name: 'High contrast' }).click()
   await expect(preferences.getByRole('button', { name: 'High contrast' })).toHaveAttribute('aria-pressed', 'true')
   await preferences.getByRole('button', { name: 'Close accessibility settings' }).click()
   await expect(preferences).not.toBeVisible()
+
+  await page.getByRole('contentinfo').getByRole('button', { name: 'Accessibility' }).click()
+  await expect(preferences).toBeVisible()
 })
 
 test('mobile menu opens, closes after navigation, and closes with Escape', async ({ page }) => {
@@ -171,6 +208,24 @@ test('homepage has no browser console errors or failed network requests', async 
   await expect(page.getByRole('heading', { name: /Everything About Nepal/i })).toBeVisible()
   expect(consoleErrors).toEqual([])
   expect(failedRequests).toEqual([])
+})
+
+test('production JavaScript and CSS stay within transfer budgets', async ({ page }) => {
+  test.skip(!process.env.PLAYWRIGHT_BASE_URL, 'This asset budget is checked against the production preview')
+  await page.goto('/')
+  const assetSizes = await page.evaluate(() => performance.getEntriesByType('resource')
+    .map((entry) => {
+      const resource = entry as PerformanceResourceTiming
+      const pathname = new URL(resource.name).pathname
+      return { type: pathname.endsWith('.js') ? 'js' : pathname.endsWith('.css') ? 'css' : null, bytes: resource.decodedBodySize }
+    })
+    .filter((asset) => asset.type !== null))
+  const javascriptBytes = assetSizes.filter((asset) => asset.type === 'js').reduce((total, asset) => total + asset.bytes, 0)
+  const stylesheetBytes = assetSizes.filter((asset) => asset.type === 'css').reduce((total, asset) => total + asset.bytes, 0)
+  expect(javascriptBytes).toBeGreaterThan(0)
+  expect(javascriptBytes).toBeLessThan(300 * 1024)
+  expect(stylesheetBytes).toBeGreaterThan(0)
+  expect(stylesheetBytes).toBeLessThan(30 * 1024)
 })
 
 test('accessibility scan has no critical or serious WCAG violations', async ({ page }) => {
