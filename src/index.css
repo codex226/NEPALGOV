@@ -1,0 +1,24 @@
+:root {
+  font-family: Inter, "Noto Sans Devanagari", "Segoe UI", sans-serif;
+  color: #252d38;
+  background: #f5f7fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --navy: #23477f;
+  --deep: #18365f;
+  --red: #b8202e;
+  --text: #252d38;
+  --muted: #667085;
+  --line: #dde3ec;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+.container { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+:focus-visible { outline: 3px solid #f4bd4f; outline-offset: 3px; }
